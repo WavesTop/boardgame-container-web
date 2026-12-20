@@ -1,0 +1,33 @@
+{
+  "name": "桌游大厅",
+  "short_name": "桌游大厅",
+  "description": "BoardGameContainer 好友桌游大厅",
+  "lang": "zh-CN",
+  "id": "./",
+  "start_url": "./?ws=wss%3A%2F%2Fboardgame-runtime-dev-284279-10-1454348435.sh.run.tcloudbase.com%2Fws",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#041312",
+  "theme_color": "#041312",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
