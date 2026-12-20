@@ -38,6 +38,183 @@
 
 </head>
 <body>
+<!-- BGC_BOOT_LOADER_START -->
+<div id="bgc-boot-loader" role="status" aria-live="polite">
+  <div class="bgc-boot-loader-panel">
+    <div class="bgc-boot-loader-mark" aria-hidden="true">桌</div>
+    <div class="bgc-boot-loader-title">正在进入桌游大厅</div>
+    <div class="bgc-boot-loader-status">
+      <span id="bgc-boot-loader-detail">正在启动游戏引擎…</span>
+      <span class="bgc-boot-loader-percent" id="bgc-boot-loader-percent">0%</span>
+    </div>
+    <div class="bgc-boot-loader-track" id="bgc-boot-loader-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="bgc-boot-loader-fill" id="bgc-boot-loader-fill"></div>
+    </div>
+    <div class="bgc-boot-loader-hint">首次打开需要下载界面资源，请保持页面打开</div>
+  </div>
+</div>
+<style>
+#bgc-boot-loader {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 32px 28px;
+  padding-left: max(28px, env(safe-area-inset-left));
+  padding-right: max(28px, env(safe-area-inset-right));
+  background-color: #041312;
+  background-image: radial-gradient(circle at 50% 30%, #10443c 0%, #041312 58%, #020b0b 100%);
+  color: #f6e7bb;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-align: center;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+#bgc-boot-loader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#bgc-boot-loader .bgc-boot-loader-panel {
+  width: min(440px, 88vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#bgc-boot-loader .bgc-boot-loader-mark {
+  width: 58px;
+  height: 58px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #f3d58e, #d8ae55);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  color: #173a33;
+  font-size: 30px;
+  font-weight: 800;
+}
+#bgc-boot-loader .bgc-boot-loader-title {
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+#bgc-boot-loader .bgc-boot-loader-status {
+  width: 100%;
+  margin-top: 22px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: rgba(246, 231, 187, 0.7);
+  font-size: 13px;
+}
+#bgc-boot-loader .bgc-boot-loader-percent {
+  flex: none;
+  color: #f6e7bb;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+#bgc-boot-loader .bgc-boot-loader-track {
+  width: 100%;
+  height: 10px;
+  margin-top: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(246, 231, 187, 0.12);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+#bgc-boot-loader .bgc-boot-loader-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b38945 0%, #f4d992 55%, #fff1c2 100%);
+  transition: width 0.2s ease-out;
+}
+#bgc-boot-loader .bgc-boot-loader-hint {
+  margin-top: 14px;
+  color: rgba(246, 231, 187, 0.55);
+  font-size: 12px;
+  line-height: 1.6;
+}
+</style>
+<script>
+(function () {
+  var loader = document.getElementById("bgc-boot-loader");
+  if (!loader) return;
+  var fill = document.getElementById("bgc-boot-loader-fill");
+  var percent = document.getElementById("bgc-boot-loader-percent");
+  var detail = document.getElementById("bgc-boot-loader-detail");
+  var progress = document.getElementById("bgc-boot-loader-progress");
+  var target = 0;
+  var shown = 0;
+  var finished = false;
+  var driven = false;
+  var lastTime = 0;
+  var hideScheduled = false;
+
+  function render() {
+    var value = Math.max(0, Math.min(100, shown));
+    fill.style.width = value + "%";
+    percent.textContent = Math.floor(value) + "%";
+    progress.setAttribute("aria-valuenow", String(Math.floor(value)));
+  }
+
+  function tick(time) {
+    if (finished) {
+      shown = 100;
+      render();
+      loader.classList.add("is-hidden");
+      if (!hideScheduled) {
+        hideScheduled = true;
+        window.setTimeout(function () {
+          if (loader.parentNode) loader.parentNode.removeChild(loader);
+        }, 450);
+      }
+      return;
+    }
+    if (!lastTime) lastTime = time;
+    var delta = Math.min(0.1, (time - lastTime) / 1000);
+    lastTime = time;
+    if (!driven) target = Math.min(18, target + delta * 1.1);
+    if (shown < target) {
+      shown = Math.min(target, shown + delta * 18);
+      render();
+    }
+    window.requestAnimationFrame(tick);
+  }
+  window.requestAnimationFrame(tick);
+
+  var api = {
+    set: function (value, label) {
+      driven = true;
+      if (typeof label === "string" && label) detail.textContent = label;
+      var next = Math.max(0, Math.min(100, Number(value) || 0));
+      if (next > target) target = next;
+    },
+    finish: function () {
+      driven = true;
+      finished = true;
+      target = 100;
+      detail.textContent = "加载完成";
+    }
+  };
+  Object.defineProperty(window, "__BGC_BOOT_PROGRESS__", {
+    value: api,
+    configurable: true
+  });
+})();
+</script>
+<!-- BGC_BOOT_LOADER_END -->
+
   <div id="GameDiv" cc_exact_fit_screen="true">
       <div id="Cocos3dGameContainer">
         <canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="99"></canvas>
